@@ -17,13 +17,13 @@ from petsc4py import PETSc
 parser = argparse.ArgumentParser()
 parser.add_argument("--level", type=float, default=0.00, help="Water level in cracks above non dimensional")
 parser.add_argument("--l", type=float, default=5, help="Regularization length scale")
-parser.add_argument("--dtstar", type=float, default=1.0, help="Non-dimensional time step")
+parser.add_argument("--dtstar", type=float, default=2, help="Non-dimensional time step")
 parser.add_argument("--cellfactor", type=float, default=1, help="Mesh cell size factor")
 parser.add_argument("--height", type=float, default=500, help="Height of iceberg in meters")
 parser.add_argument("--suffix", type=str, default="", help="suffix for filename")
-parser.add_argument("--nt", type=int, default=50000, help="number of timesteps")
+parser.add_argument("--nt", type=int, default=100000, help="number of timesteps")
 parser.add_argument("--T", type=float, default=-10, help="Temperature in Celsius at top")
-parser.add_argument("--nondim_length", type=float, default=5, help="Length of iceberg")
+parser.add_argument("--nondim_length", type=float, default=10, help="Length of iceberg")
 parser.add_argument("--tol", type=float, default=5e-5, help="Solver tolerance")
 parser.add_argument("--min_its", type=int, default=1, help="Minimum number of solver iterations")
 parser.add_argument("--max_its", type=int, default=150, help="Maximum number of solver iterations")
@@ -75,7 +75,7 @@ model.max_its = 300
 x = ufl.SpatialCoordinate(msh)
 z = x[msh.geometry.dim-1]
 model.params.T.value = args.T
-model.params.A0.value = mf.rate_factor_np(args.T)*(0.5*0.1*900*9.8*500)**(3-args.n)
+model.params.A0.value = mf.rate_factor_np(args.T)*(0.25*0.1*900*9.8*500)**(3-args.n)
 model.params.n.value = args.n
 model.params.H.value = args.height
 model.params.l.value = args.l
@@ -85,7 +85,7 @@ model.params.crack_level_above_sea.value = args.level*args.height
 model.params.ρc = 0.1*900
 
 model.params.σt.value = args.strength*1e3
-model.params.dt.value = args.dtstar*model.params.τ_float
+model.params.dt.value = 0.01*model.params.τ_float
 
 
 ##Overload Kic for AT1
@@ -178,6 +178,7 @@ for i in range(1, args.nt):
 
     if i == 2:
         model.max_its = args.max_its
+        model.params.dt.value = args.dtstar * model.params.τ_float
 
     
     flag, nits = model.solve_timestep(save=False, stop_bottom=False)
@@ -193,18 +194,18 @@ for i in range(1, args.nt):
     if args.save_bp and save_this_step:
         model.write_checkpoint(
             path + "/" + filename + ".bp",
-            t,
+            t,append=False
         )
     
-    if save_this_step:
-        kr.plotting.write_xdmf(
-            path + "/" + filename + "run" + str(i) + ".xdmf",
-            model.msh,
-            list(output_fields.values()),
-            list(output_fields.keys()),
-            t=i,
-            quadrature_degree=model.quad_degree,
-        )
+    # if save_this_step:
+    #     kr.plotting.write_xdmf(
+    #         path + "/" + filename + "run" + str(i) + ".xdmf",
+    #         model.msh,
+    #         list(output_fields.values()),
+    #         list(output_fields.keys()),
+    #         t=i,
+    #         quadrature_degree=model.quad_degree,
+    #     )
 
     if failed or bottom_reached:
         # Diagnostic output: do not rerun the constitutive update.
