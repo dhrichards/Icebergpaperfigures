@@ -194,7 +194,7 @@ for i in range(1, args.nt):
     if args.save_bp and save_this_step:
         model.write_checkpoint(
             path + "/" + filename + ".bp",
-            t,append=False
+            t, append=(i != 1),
         )
     
     # if save_this_step:
