@@ -197,15 +197,15 @@ for i in range(1, args.nt):
             t, append=(i != 1),
         )
     
-    # if save_this_step:
-    #     kr.plotting.write_xdmf(
-    #         path + "/" + filename + "run" + str(i) + ".xdmf",
-    #         model.msh,
-    #         list(output_fields.values()),
-    #         list(output_fields.keys()),
-    #         t=i,
-    #         quadrature_degree=model.quad_degree,
-    #     )
+    if i==1:
+        kr.plotting.write_xdmf(
+            path + "/" + filename + "run" + str(i) + ".xdmf",
+            model.msh,
+            list(output_fields.values()),
+            list(output_fields.keys()),
+            t=i,
+            quadrature_degree=model.quad_degree,
+        )
 
     if failed or bottom_reached:
         # Diagnostic output: do not rerun the constitutive update.

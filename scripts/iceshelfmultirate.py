@@ -140,7 +140,7 @@ d_bc = lambda V: [
 model.setup(kr.momentum.tensorquadrature_multirate.TensorMultirate,
             kr.damage.higherorder.AT1Bounded, [u_bc, d_bc])
 model.momentum.initial_infinite_shelf()
-model.enable_multirate(fine_dtstar=args.dtstar,growth_sweeps=3)
+model.enable_multirate(max_dtstar=args.dtstar)
 
 
 
@@ -180,7 +180,7 @@ for i in range(1, args.nt):
         model.max_its = args.max_its
 
     step = model.advance_multirate()
-    flag, nits = step.flag, step.sweeps
+    flag, nits = step.flag, step.iterations
     t += float(model.params.dt.value)
 
 
