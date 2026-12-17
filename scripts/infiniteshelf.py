@@ -84,7 +84,7 @@ p = model.params
 p.Kic = ufl.sqrt(2.0 * p.l * p.σt**2 / (1 - p.ν**2))
 
 model.setup(
-    kr.momentum.elasticlinearised.Elasticity,
+    kr.momentum.elastic.Elasticity,
     kr.damage.higherorder.AT1Bounded,
     [u_bc, d_bc],
 )
